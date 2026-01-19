@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Poker Web App</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0b3d2e;
+        color: #fff;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .game-selector {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    select, button {
+        padding: 10px;
+        font-size: 16px;
+        margin: 5px;
+    }
+
+    .table {
+        background: #146b4d;
+        border-radius: 12px;
+        padding: 20px;
+        max-width: 800px;
+        margin: auto;
+    }
+
+    .section {
+        margin-bottom: 15px;
+    }
+
+    .cards {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .card {
+        background: white;
+        color: black;
+        width: 60px;
+        height: 90px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .info {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🂡 Poker Web App</h1>
+
+<div class="game-selector">
+    <select id="gameType">
+        <option value="holdem">Texas Hold'em</option>
+        <option value="omaha">Omaha</option>
+        <option value="draw">Five Card Draw</option>
+        <option value="stud">Seven Card Stud</option>
+    </select>
+    <button onclick="startGame()">Start spill</button>
+</div>
+
+<div class="table">
+    <div class="section">
+        <strong>Spill:</strong> <span id="currentGame">–</span>
+    </div>
+
+    <div class="section">
+        <strong>Dine kort:</strong>
+        <div id="playerCards" class="cards"></div>
+    </div>
+
+    <div class="section">
+        <strong>Felleskort:</strong>
+        <div id="communityCards" class="cards"></div>
+    </div>
+
+    <div class="section info" id="rules"></div>
+</div>
+
+<script>
+    const suits = ["♠", "♥", "♦", "♣"];
+    const values = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+
+    function createDeck() {
+        let deck = [];
+        for (let s of suits) {
+            for (let v of values) {
+                deck.push(v + s);
+            }
+        }
+        return deck;
+    }
+
+    function shuffle(deck) {
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+    }
+
+    function deal(deck, count) {
+        return deck.splice(0, count);
+    }
+
+    function renderCards(elementId, cards) {
+        const el = document.getElementById(elementId);
+        el.innerHTML = "";
+        cards.forEach(card => {
+            const div = document.createElement("div");
+            div.className = "card";
+            div.textContent = card;
+            el.appendChild(div);
+        });
+    }
+
+    function startGame() {
+        const game = document.getElementById("gameType").value;
+        document.getElementById("currentGame").textContent =
+            document.getElementById("gameType").selectedOptions[0].text;
+
+        let deck = createDeck();
+        shuffle(deck);
+
+        let playerCards = [];
+        let communityCards = [];
+        let rulesText = "";
+
+        switch (game) {
+            case "holdem":
+                playerCards = deal(deck, 2);
+                communityCards = deal(deck, 5);
+                rulesText = "Texas Hold'em: 2 håndkort + 5 felleskort.";
+                break;
+
+            case "omaha":
+                playerCards = deal(deck, 4);
+                communityCards = deal(deck, 5);
+                rulesText = "Omaha: 4 håndkort (må bruke 2) + 5 felleskort.";
+                break;
+
+            case "draw":
+                playerCards = deal(deck, 5);
+                rulesText = "Five Card Draw: 5 kort, bytt senere.";
+                break;
+
+            case "stud":
+                playerCards = deal(deck, 7);
+                rulesText = "Seven Card Stud: 7 kort, ingen felleskort.";
+                break;
+        }
+
+        renderCards("playerCards", playerCards);
+        renderCards("communityCards", communityCards);
+        document.getElementById("rules").textContent = rulesText;
+    }
+</script>
+
+</body>
+</html>
